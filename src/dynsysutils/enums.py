@@ -1,6 +1,17 @@
 from enum import IntEnum
 
 
+class FieldType(IntEnum):
+    Void = -1
+    FlatGround = 0
+    RandomObstacles = 1
+    InclinedSurfaces = 2
+    InclinedDynamicSurface = 3
+    Stairs = 4
+    CustomSurface = 5
+    CustomDynamicSurface = 6
+
+
 class TimeDomain(IntEnum):
     Discrete = 0
     Continuous = 1
@@ -10,6 +21,7 @@ class SurfaceContactType(IntEnum):
     Undefined = 0
     IdealRotation = 1
     SmoothStickSlip = 2
+    SimscapeDefault = 3
 
 
 class SurfaceType(IntEnum):
@@ -23,31 +35,36 @@ class GeometryTypes(IntEnum):
     Undefined = 0
     Spherical = 1
     Cubic = 2
-
-
-class SimulatorType(IntEnum):
-    Undefined = 0
-    Manual = 1
-    Ros = 2
+    Ellipsoidal = 3
+    GridSurface = 4
 
 
 class PhysicalEngineType(IntEnum):
-    Undefined = 0
     Ode = 1
-    Gazebo = 2
-    Bullet = 3
-    MuJoCo = 4
     Simscape = 5
-    Real = 6
     IsaacSim = 7
 
 
-class PhysicalEngineStatus(IntEnum):
-    Undefined = 0
-    Running = 1
-    Paused = 2
-    Stopped = 3
-    Finished = 4
+class ConstraintKind(IntEnum):
+    Holonomic = 0
+    Nonholonomic = 1
 
 
-RosPhysicalEngine = PhysicalEngineType
+class PrintMode(IntEnum):
+    none = 0
+    Verdict = 1
+    Basic = 2
+    Full = 3
+
+
+class ResultStatus(IntEnum):
+    Unknown = 0
+    Failed = 1
+    MerelyPassed = 2
+    Passed = 3
+
+
+class CtrlInitCondAutoSetType(IntEnum):
+    Default = 0
+    Custom = 1
+    ByPlant = 2

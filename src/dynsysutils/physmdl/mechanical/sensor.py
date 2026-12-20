@@ -1,132 +1,175 @@
 import numpy as np
 
-from dynsysutils.physmdl.mechanical.mechanical import (
-    MechanicalSignal, 
-    MechanicalSignalBus, 
-    MechanicalSensor
-   )
+from dynsysutils.datalib.signal import SignalBus
+from dynsysutils.physmdl.mechanical.mechanical import MechanicalComp, MechanicalEntity
+from dynsysutils.physmdl.sensor import PhysicalSignal, Sensor, TensorialSignal
+from beartype import beartype
 
+
+@beartype
+class MechanicalSignal(PhysicalSignal):
+    pass
+
+
+@beartype
+class MechanicalSignalBus(SignalBus, MechanicalEntity):
+    def __init__(
+        self,
+        uid: int | None = None,
+        name: str = "",
+        label: str = "",
+        N_max: int | None = None,
+    ) -> None:
+        SignalBus.__init__(self, name=name, label=label)
+
+
+@beartype
+class MechanicalSensor(Sensor, MechanicalEntity):
+    def __init__(
+        self,
+        uid: int | None = None,
+        name: str = "",
+        label: str = "",
+        N_max: int | None = None,
+    ) -> None:
+        Sensor.__init__(self, uid=uid, name=name, label=label)
+
+    def record_cmd(self, u_j: np.ndarray, i_step: int) -> None:
+        _ = u_j
+        _ = i_step
+        return None
+
+
+@beartype
 class ScalarTranslationalKinBus(MechanicalSignalBus):
-    def __init__(self, name: str = "", label: str = "", **kwargs) -> None:
+    def __init__(
+        self,
+        name: str = "",
+        label: str = "",
+        sense_deriv: bool = False,
+        **kwargs,
+    ) -> None:
         super().__init__(name=name, label=label, **kwargs)
         self.add_sig(MechanicalSignal(name="pos", unit="m"))
         self.add_sig(MechanicalSignal(name="vel", unit="m/s"))
-        self.add_sig(MechanicalSignal(name="acc", unit="m/s^2"))
+        if sense_deriv:
+            self.add_sig(MechanicalSignal(name="acc", unit="m/s^2"))
 
 
+@beartype
 class ScalarRotationalKinBus(MechanicalSignalBus):
-    def __init__(self, name: str = "", label: str = "", **kwargs) -> None:
+    def __init__(
+        self,
+        name: str = "",
+        label: str = "",
+        sense_deriv: bool = False,
+        **kwargs,
+    ) -> None:
         super().__init__(name=name, label=label, **kwargs)
-        self.add_sig(MechanicalSignal(name="quat", unit="1"))
+        self.add_sig(MechanicalSignal(name="theta", unit="rad"))
         self.add_sig(MechanicalSignal(name="omega", unit="rad/s"))
-        self.add_sig(MechanicalSignal(name="alpha", unit="rad/s^2"))
+        if sense_deriv:
+            self.add_sig(MechanicalSignal(name="alpha", unit="rad/s^2"))
 
 
+@beartype
 class TranslationalKinBus(MechanicalSignalBus):
-    def __init__(self, name: str = "", label: str = "", **kwargs) -> None:
+    def __init__(
+        self,
+        name: str = "",
+        label: str = "",
+        sense_deriv: bool = False,
+        frame: str = "global",
+        **kwargs,
+    ) -> None:
         super().__init__(name=name, label=label, **kwargs)
-        self.add_sig(MechanicalSignal(name="pos", shape=(3, ), unit="m"))
-        self.add_sig(MechanicalSignal(name="vel", shape=(3, ), unit="m/s"))
-        self.add_sig(MechanicalSignal(name="acc", shape=(3, ), unit="m/s^2"))
+        self.add_sig(TensorialSignal(name="pos", shape=(3,), unit="m", frame=frame))
+        self.add_sig(TensorialSignal(name="vel", shape=(3,), unit="m/s", frame=frame))
+        if sense_deriv:
+            self.add_sig(TensorialSignal(name="acc", shape=(3,), unit="m/s^2", frame=frame))
 
 
+@beartype
 class RotationalKinBus(MechanicalSignalBus):
-    def __init__(self, name: str = "", label: str = "", **kwargs) -> None:
+    def __init__(
+        self,
+        name: str = "",
+        label: str = "",
+        sense_deriv: bool = False,
+        frame: str = "global",
+        **kwargs,
+    ) -> None:
         super().__init__(name=name, label=label, **kwargs)
-        self.add_sig(MechanicalSignal(name="quat", shape=(4, ), unit="1"))
-        self.add_sig(MechanicalSignal(name="omega", shape=(3, ), unit="rad/s"))
-        self.add_sig(MechanicalSignal(name="alpha", shape=(3, ), unit="rad/s^2"))
+        self.add_sig(MechanicalSignal(name="quat", shape=(4,), unit="1"))
+        self.add_sig(TensorialSignal(name="omega", shape=(3,), unit="rad/s", frame=frame))
+        if sense_deriv:
+            self.add_sig(TensorialSignal(name="alpha", shape=(3,), unit="rad/s^2", frame=frame))
 
 
+@beartype
 class KinBus(MechanicalSignalBus):
-    def __init__(self, name: str = "", label: str = "", **kwargs) -> None:
+    def __init__(
+        self,
+        name: str = "",
+        label: str = "",
+        sense_deriv: bool = False,
+        frame: str = "global",
+        **kwargs,
+    ) -> None:
         super().__init__(name=name, label=label, **kwargs)
-        self.add_bus(TranslationalKinBus(name="lin"))
-        self.add_bus(RotationalKinBus(name="rot"))
+        self.add_bus(TranslationalKinBus(name="lin", sense_deriv=sense_deriv, frame=frame))
+        self.add_bus(RotationalKinBus(name="rot", sense_deriv=sense_deriv, frame=frame))
 
 
+@beartype
 class WrenchBus(MechanicalSignalBus):
-    def __init__(self, name: str = "", label: str = "", **kwargs) -> None:
+    def __init__(
+        self,
+        name: str = "",
+        label: str = "",
+        frame: str = "global",
+        **kwargs,
+    ) -> None:
         super().__init__(name=name, label=label, **kwargs)
-        self.add_sig(MechanicalSignal(name="frc", shape=(3, ), unit="N"))
-        self.add_sig(MechanicalSignal(name="trq", shape=(3, ), unit="N.m"))
+        self.add_sig(TensorialSignal(name="frc", shape=(3,), unit="N", frame=frame))
+        self.add_sig(TensorialSignal(name="trq", shape=(3,), unit="N.m", frame=frame))
 
 
-class TranslationalKinSensor(TranslationalKinBus, MechanicalSensor):
-    def __init__(self, N_max: int | None = None, name: str = "mech") -> None:
-        super().__init__(N_max=N_max, name=name)
-
-    def record_step(
+@beartype
+class TranslationalKinSensor(MechanicalSensor):
+    def __init__(
         self,
-        t: np.float64,
-        pos: np.ndarray,
-        vel: np.ndarray,
-        acc: np.ndarray,
+        N_max: int | None = None,
+        name: str = "mech",
+        sense_deriv: bool = False,
+        frame: str = "global",
     ) -> None:
-        i_step = self._step(t)
-        self.get_sig("pos").data[i_step, :] = pos
-        self.get_sig("vel").data[i_step, :] = vel
-        self.get_sig("acc").data[i_step, :] = acc
-
-    def plot(self, fig=None, axis_dict=None, label=None, signames=None, timespan=None, title=None, windowname=None, linetype=None):
-        if signames is None:
-            signames = ["pos", "vel", "acc"]
-        return self._plot_signals(fig=fig, axis_dict=axis_dict, label=label, signames=signames, timespan=timespan, title=title, windowname=windowname, linetype=linetype)
-
-    def plot_path(self, fig=None, ax=None, label=None, windowname=None, linetype=None, title=None):
-        return self._plot_path(pos_key="pos", fig=fig, ax=ax, label=label, windowname=windowname, linetype=linetype, title=title)
+        MechanicalSensor.__init__(self, name=name, N_max=N_max)
+        self.add_sig(TensorialSignal(name="pos", shape=(3,), unit="m", frame=frame))
+        self.add_sig(TensorialSignal(name="vel", shape=(3,), unit="m/s", frame=frame))
+        if sense_deriv:
+            self.add_sig(TensorialSignal(name="acc", shape=(3,), unit="m/s^2", frame=frame))
 
 
+@beartype
 class RotationalKinSensor(RotationalKinBus, MechanicalSensor):
-    def __init__(self, N_max: int | None = None, name: str = "rot") -> None:
-        super().__init__(N_max=N_max, name=name)
-
-    def record_step(
+    def __init__(
         self,
-        t: float,
-        quat: np.ndarray,
-        omega: np.ndarray,
-        alpha: np.ndarray,
+        N_max: int | None = None,
+        name: str = "rot",
+        sense_deriv: bool = False,
     ) -> None:
-        i_step = self._step(t)
-        self.get_sig("quat").data[i_step, :] = quat
-        self.get_sig("omega").data[i_step, :] = omega
-        self.get_sig("alpha").data[i_step, :] = alpha
-
-    def plot(self, fig=None, axis_dict=None, label=None, signames=None, timespan=None, title=None, windowname=None, linetype=None):
-        if signames is None:
-            signames = ["quat", "omega", "alpha"]
-        return self._plot_signals(fig=fig, axis_dict=axis_dict, label=label, signames=signames, timespan=timespan, title=title, windowname=windowname, linetype=linetype)
+        super().__init__(N_max=N_max, name=name, sense_deriv=sense_deriv)
 
 
+@beartype
 class KinSensor(KinBus, MechanicalSensor):
-    def __init__(self, N_max: int | None = None, name: str = "frame") -> None:
-        super().__init__(N_max=N_max, name=name)
-
-    def record_step(
+    def __init__(
         self,
-        t: float,
-        pos: np.ndarray,
-        vel: np.ndarray,
-        acc: np.ndarray,
-        quat: np.ndarray,
-        omega: np.ndarray,
-        alpha: np.ndarray,
+        N_max: int | None = None,
+        name: str = "frame",
+        sense_deriv: bool = False,
     ) -> None:
-        i_step = self._step(t)
-        self.get_sig("lin.pos").data[i_step, :] = pos
-        self.get_sig("lin.vel").data[i_step, :] = vel
-        self.get_sig("lin.acc").data[i_step, :] = acc
-        self.get_sig("rot.quat").data[i_step, :] = quat
-        self.get_sig("rot.omega").data[i_step, :] = omega
-        self.get_sig("rot.alpha").data[i_step, :] = alpha
-
-    def plot(self, fig=None, axis_dict=None, label=None, signames=None, timespan=None, title=None, windowname=None, linetype=None):
-        if signames is None:
-            signames = ["lin.pos", "lin.vel", "lin.acc", "rot.omega", "rot.alpha"]
-        return self._plot_signals(fig=fig, axis_dict=axis_dict, label=label, signames=signames, timespan=timespan, title=title, windowname=windowname, linetype=linetype)
-
-    def plot_path(self, fig=None, ax=None, label=None, windowname=None, linetype=None, title=None):
-        return self._plot_path(pos_key="lin.pos", fig=fig, ax=ax, label=label, windowname=windowname, linetype=linetype, title=title)
+        super().__init__(N_max=N_max, name=name, sense_deriv=sense_deriv)
 
 

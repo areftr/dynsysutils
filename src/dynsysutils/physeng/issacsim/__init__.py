@@ -1,8 +1,5 @@
-from dynsysutils.physeng.issacsim.isaac_scene_adapter import IsaacSceneAdapter
-from dynsysutils.physeng.issacsim.isaac_sim_engine import IsaacSimEngine, IsaacSimEngineOpt
+from dynsysutils.physeng.issacsim.integrated import IntegratedIsaacEngine
 
 __all__ = [
-    "IsaacSceneAdapter",
-    "IsaacSimEngine",
-    "IsaacSimEngineOpt",
+    "IntegratedIsaacEngine",
 ]

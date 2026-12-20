@@ -7,3 +7,6 @@ build/
 *.so
 .env
 .venv/
+
+.vscode/
+pyrightconfig.json

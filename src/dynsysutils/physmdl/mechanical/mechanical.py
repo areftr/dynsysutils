@@ -1,25 +1,25 @@
-from dynsysutils.physmdl.physical import (
-    PhysicalModelComponent, 
-    PhysicalModel, 
-    PhysicalSignal, 
-    PhysicalSignalBus, Sensor
+from dynsysutils.physmdl.element import (
+    PhysicalComp,
+    PhysicalElementConf,
+    PhysicalElementParam,
+    PhysicalElementRuntime,
 )
+from dynsysutils.physmdl.physical import PhysicalEntity
+from beartype import beartype
 
 
-class MechanicalModelComponent(PhysicalModelComponent):
+@beartype
+class MechanicalEntity(PhysicalEntity):
     pass
 
 
-class MechanicalSignal(PhysicalSignal):
-    pass
-
-class MechanicalSignalBus(PhysicalSignalBus):
-    pass
-
-class MechanicalSensor(Sensor):
-    pass
-
-class MechanicalModel(PhysicalModel):
-    pass
-
-
+@beartype
+class MechanicalComp(PhysicalComp, MechanicalEntity):
+    def __init__(
+        self,
+        uname: str,
+        conf: PhysicalElementConf | None = None,
+        param: PhysicalElementParam | None = None,
+        runtime: PhysicalElementRuntime | None = None,
+    ) -> None:
+        PhysicalComp.__init__(self, uname=uname, conf=conf, param=param, runtime=runtime)
